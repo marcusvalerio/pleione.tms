@@ -14,3 +14,8 @@ npm-debug.log*
 
 # Cópias de trabalho temporárias de ferramentas
 .claude/worktrees/
+
+# Cloudflare (OpenNext)
+.open-next
+.wrangler
+.dev.vars
