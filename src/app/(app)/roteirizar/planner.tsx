@@ -8,6 +8,8 @@ import { RouteMap, type MapPointState, type MapRoute } from "@/components/map/ro
 import type { Shipment } from "@/lib/demo-data";
 import { fmtClock, fmtDuration, schedule } from "@/lib/schedule";
 import { num } from "@/lib/format";
+import { TimeField } from "@/components/time-field";
+import { LoadErrorAlert, checkLoadBody, loadErrorFrom, offlineLoadError, type LoadError } from "@/components/load-error";
 
 interface PlanStop {
   id: string;
@@ -46,10 +48,13 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
   const [mode, setMode] = useState<"optimize" | "keep" | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<{ msg: string; missing?: string[] } | null>(null);
+  /** Erro ao gravar a carga (POST /api/cargas), mostrado junto do botão Validar. */
+  const [loadErr, setLoadErr] = useState<LoadError | null>(null);
   const [validated, setValidated] = useState<string | false>(false);
   const [saving, setSaving] = useState(false);
   const router = useRouter();
   const [form, setForm] = useState({ customer: "", address: "", from: "08:00", to: "17:00" });
+  const [windowErr, setWindowErr] = useState<string | null>(null);
 
   // Paradas na ordem do resultado (ou como estão na lista, antes de roteirizar)
   const ordered = result ? result.route.order.map((i) => ({ stop: stops[i], geo: result.geo[i] })) : null;
@@ -88,6 +93,7 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
   }
 
   function change(next: PlanStop[]) {
+    setLoadErr(null);
     setStops(next);
     setResult(null);
     setMode(null);
@@ -105,9 +111,22 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
     run("keep", seq);
   }
 
+  /** 409: tira da lista os pedidos citados como já reservados e busca os dados atuais do servidor. */
+  function reloadSelection() {
+    const msg = loadErr?.message ?? "";
+    const taken = new Set(stops.filter((s) => s.source === "orion" && s.ref && msg.includes(s.ref)).map((s) => s.id));
+    router.refresh();
+    change(taken.size ? stops.filter((s) => !taken.has(s.id)) : stops);
+  }
+
   function addManual(e: React.FormEvent) {
     e.preventDefault();
     if (form.address.trim().length < 5) return;
+    if (form.from >= form.to) {
+      setWindowErr("A janela precisa começar antes de terminar.");
+      return;
+    }
+    setWindowErr(null);
     change([
       ...stops,
       {
@@ -125,34 +144,33 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
   /** Grava a carga no banco com a ordem que o usuário conferiu. */
   async function validate() {
     if (!ordered) return;
+    setLoadErr(null);
+    const body = {
+      departure,
+      optimize: false,
+      stops: ordered.map((o) => ({
+        shipment: o.stop.source === "orion" ? o.stop.ref : undefined,
+        customer: o.stop.customer,
+        address: o.stop.address,
+        window: o.stop.window,
+        serviceMin: o.stop.serviceMin,
+        at: o.geo.at,
+      })),
+    };
+    const invalid = checkLoadBody(body);
+    if (invalid) return setLoadErr(invalid);
     setSaving(true);
-    setError(null);
     try {
-      const res = await fetch("/api/cargas", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          departure,
-          optimize: false,
-          stops: ordered.map((o) => ({
-            shipment: o.stop.source === "orion" ? o.stop.ref : undefined,
-            customer: o.stop.customer,
-            address: o.stop.address,
-            window: o.stop.window,
-            serviceMin: o.stop.serviceMin,
-            at: o.geo.at,
-          })),
-        }),
-      });
-      const json = await res.json();
+      const res = await fetch("/api/cargas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const json = await res.json().catch(() => null);
       if (!res.ok) {
-        setError({ msg: json.error ?? "Não foi possível criar a carga." });
+        setLoadErr(loadErrorFrom(res.status, json, body));
         return;
       }
       setValidated(json.code);
       router.refresh();
     } catch {
-      setError({ msg: "Sem conexão com o servidor. Tente de novo." });
+      setLoadErr(offlineLoadError);
     } finally {
       setSaving(false);
     }
@@ -219,10 +237,12 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
             ))}
           </ul>
           <CardBody className="grid gap-3 border-t border-line">
-            <label className="flex items-center justify-between gap-3 text-sm" htmlFor="departure">
-              <span className="text-fg-2">Saída do CD</span>
-              <input id="departure" type="time" className="input w-32 font-mono" value={departure} onChange={(e) => setDeparture(e.target.value)} />
-            </label>
+            <div className="flex items-center justify-between gap-3 text-sm">
+              <label className="text-fg-2" htmlFor="departure">
+                Saída do CD
+              </label>
+              <TimeField id="departure" label="Saída do CD" value={departure} onChange={setDeparture} />
+            </div>
             <Button variant="primary" onClick={() => run("optimize")} disabled={loading || stops.length === 0}>
               <Sparkles className="size-4" aria-hidden />
               {loading ? "Calculando a rota…" : result ? "Otimizar de novo" : "Otimizar rota"}
@@ -255,15 +275,20 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
               />
             </label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block" htmlFor="m-from">
-                <span className="label">Janela de</span>
-                <input id="m-from" type="time" className="input font-mono" value={form.from} onChange={(e) => setForm({ ...form, from: e.target.value })} />
-              </label>
-              <label className="block" htmlFor="m-to">
-                <span className="label">até</span>
-                <input id="m-to" type="time" className="input font-mono" value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} />
-              </label>
+              <div>
+                <label className="label" htmlFor="m-from">Janela de</label>
+                <TimeField id="m-from" label="Janela de atendimento: início" className="w-full" value={form.from} onChange={(v) => setForm({ ...form, from: v })} invalid={!!windowErr} />
+              </div>
+              <div>
+                <label className="label" htmlFor="m-to">até</label>
+                <TimeField id="m-to" label="Janela de atendimento: fim" className="w-full" value={form.to} onChange={(v) => setForm({ ...form, to: v })} invalid={!!windowErr} />
+              </div>
             </div>
+            {windowErr ? (
+              <p role="alert" className="text-xs text-crit-fg">
+                {windowErr}
+              </p>
+            ) : null}
             <Button type="submit" variant="secondary">
               <Plus className="size-4" aria-hidden />
               Adicionar parada
@@ -392,6 +417,7 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
                   {saving ? "Criando a carga…" : "Validar e criar carga"}
                 </Button>
               </CardBody>
+              {loadErr ? <LoadErrorAlert error={loadErr} onReload={reloadSelection} className="mx-4 mb-4" /> : null}
               {validated ? (
                 <p role="status" className="border-t border-line bg-ok-bg px-4 py-3 text-sm text-ok-fg">
                   Carga{" "}

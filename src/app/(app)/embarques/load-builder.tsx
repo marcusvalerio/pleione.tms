@@ -5,12 +5,13 @@ import { useRouter } from "next/navigation";
 import { Badge, Button, Capacity, Card, CardBody, CardHeader, StatusBadge, cn } from "@/components/ui";
 import type { Shipment, Vehicle } from "@/lib/demo-data";
 import { brl, fmtDate, num } from "@/lib/format";
+import { LoadErrorAlert, checkLoadBody, loadErrorFrom, offlineLoadError, type LoadError } from "@/components/load-error";
 
 /** Montagem de carga: escolhe pedidos e veículo, mostra ocupação por peso e volume. */
 export function LoadBuilder({ shipments, vehicles }: { shipments: Shipment[]; vehicles: Vehicle[] }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<LoadError | null>(null);
   const available = vehicles.filter((v) => v.status === "available");
   const [picked, setPicked] = useState<string[]>(shipments.filter((s) => s.status === "ready").slice(0, 3).map((s) => s.order));
   const [plate, setPlate] = useState(available[0]?.plate ?? "");
@@ -29,32 +30,40 @@ export function LoadBuilder({ shipments, vehicles }: { shipments: Shipment[]; ve
 
   /** Cria a carga: o servidor geocodifica, otimiza a ordem respeitando as janelas e grava. */
   async function create() {
-    setSaving(true);
     setErr(null);
+    const body = {
+      optimize: true,
+      vehiclePlate: plate || null,
+      departure: "06:00",
+      stops: sel.map((s) => ({ shipment: s.order, customer: s.customer, address: s.address, window: s.window, serviceMin: 25 })),
+    };
+    const invalid = checkLoadBody(body);
+    if (invalid) return setErr(invalid);
+    setSaving(true);
     try {
-      const res = await fetch("/api/cargas", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          optimize: true,
-          vehiclePlate: plate,
-          departure: "06:00",
-          stops: sel.map((s) => ({ shipment: s.order, customer: s.customer, address: s.address, window: s.window, serviceMin: 25 })),
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok) return setErr(json.error ?? "Não foi possível criar a carga.");
+      const res = await fetch("/api/cargas", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) return setErr(loadErrorFrom(res.status, json, body));
       setCreated(json.code);
       setPicked([]);
       router.refresh();
     } catch {
-      setErr("Sem conexão com o servidor.");
+      setErr(offlineLoadError);
     } finally {
       setSaving(false);
     }
   }
 
+  /** 409: outro usuário reservou um pedido. Limpa a seleção e busca a lista atual do servidor. */
+  function reloadSelection() {
+    setErr(null);
+    setCreated(null);
+    setPicked([]);
+    router.refresh();
+  }
+
   function toggle(order: string) {
+    setErr(null);
     setCreated(null);
     setPicked((p) => (p.includes(order) ? p.filter((o) => o !== order) : [...p, order]));
   }
@@ -161,7 +170,7 @@ export function LoadBuilder({ shipments, vehicles }: { shipments: Shipment[]; ve
               Passou {overText} da capacidade do {vehicle.plate}. Tire pedidos da seleção ou escolha um veículo maior para liberar a criação.
             </p>
           ) : null}
-          {err ? <p role="alert" className="rounded-md bg-crit-bg px-3 py-2 text-sm text-crit-fg">{err}</p> : null}
+          {err ? <LoadErrorAlert error={err} onReload={reloadSelection} /> : null}
           {created ? (
             <p role="status" className="rounded-md bg-ok-bg px-3 py-2 text-sm text-ok-fg">
               Carga{" "}

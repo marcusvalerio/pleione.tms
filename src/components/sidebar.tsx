@@ -76,8 +76,12 @@ export function Sidebar() {
                     )}
                   >
                     <item.icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
-                    <span className="flex-1">{item.label}</span>
-                    {item.soon ? <span className="font-mono text-[10px] text-muted">fase 2</span> : null}
+                    <span className="flex-1 whitespace-nowrap">{item.label}</span>
+                    {item.soon ? (
+                      <span className="shrink-0 rounded-sm bg-ambar-200 px-1.5 py-px font-mono text-[10px] font-bold text-ambar-800">
+                        em breve<span className="sr-only">, fase 2</span>
+                      </span>
+                    ) : null}
                   </Link>
                 </li>
               );
