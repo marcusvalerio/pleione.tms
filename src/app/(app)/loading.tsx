@@ -1,6 +1,6 @@
 import { PleioneMark } from "@/components/brand";
 
-/** Carregando: a onda percorre os 21 raios; a forma não gira (o anel girando é do ORION). */
+/** Carregando: a Seta avança (sai por cima e volta por baixo); nunca gira. */
 export default function Loading() {
   return (
     <div className="grid min-h-[50vh] place-items-center" role="status" aria-live="polite">

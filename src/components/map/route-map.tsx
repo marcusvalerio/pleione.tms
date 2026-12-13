@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { MARK_PATH } from "@/components/brand";
 import type { Map as LeafletMap } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -85,7 +86,7 @@ export function RouteMap({ routes, height = 420, label }: { routes: MapRoute[]; 
           const s = PIN[p.state];
           const icon = L.divIcon({
             className: "",
-            html: `<span style="display:block;width:${s.size}px;height:${s.size}px;background:${s.bg};border:3px solid ${s.border};box-sizing:border-box"></span>`,
+            html: `<span style="display:block;width:${s.size}px;height:${s.size}px;background:${s.bg};border:3px solid ${s.border};border-radius:var(--radius-pleione);box-sizing:border-box"></span>`,
             iconSize: [s.size, s.size],
             iconAnchor: [s.size / 2, s.size / 2],
           });
@@ -98,7 +99,7 @@ export function RouteMap({ routes, height = 420, label }: { routes: MapRoute[]; 
         if (r.vehicle) {
           const icon = L.divIcon({
             className: "",
-            html: `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#1D231F;color:#D7F8D9;font:700 11px var(--font-mono),monospace;padding:3px 6px;border:2px solid #D7F8D9;transform:translate(-50%,-50%)">▶ ${r.code}</span>`,
+            html: `<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;background:#1D231F;color:#D7F8D9;font:700 11px var(--font-mono),monospace;padding:3px 8px 3px 6px;border:2px solid #D7F8D9;border-radius:var(--radius-pleione);transform:translate(-50%,-50%)"><svg width="12" height="12" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="${MARK_PATH}"/></svg>${r.code}</span>`,
             iconSize: [0, 0],
           });
           const m = L.marker(r.vehicle.at, { icon, zIndexOffset: 1000, title: r.vehicle.label }).bindTooltip(r.vehicle.label, { direction: "top", offset: [0, -14] }).addTo(map);

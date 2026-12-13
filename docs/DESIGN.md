@@ -12,14 +12,14 @@ Tokens em `src/app/globals.css`, símbolo em `src/components/brand.tsx`. Se este
 - Números com unidade e hora: *1.479 km*, *4h50 ao volante*, *chega 10:20*. Códigos em Space Mono (`CG-02418`, `RIO2A18`, `NF 000.4816`).
 - Erros dizem o que houve e como resolver. Sem "Ops!" e sem exclamação.
 
-## 2. Símbolo
+## 2. Símbolo: a Seta
 
-- As **sete colunas do ORION**, com as mesmas larguras e cortes, deitadas como **raios** entre dois círculos: o interno (o CD, 0,38R) e o externo (0,96R). As sete se repetem 3 vezes: **21 raios**.
-- Use sempre `<PleioneMark />` ou `<PleioneIcon />`. Não redesenhe à mão.
+- É o indicador de rumo do rastreio: uma seta com o V cortado na base (versão R2 da linha Steve).
+- **Construção:** quatro círculos de **raio R = 10** numa grade de 100: a ponta em (50, 17), os pés em (19, 83) e (81, 83) e a **bola do corte** em (50, 83). As três bolas de baixo ficam **na mesma linha**. Os círculos são ligados só por **retas tangentes**; não existe outra curva no símbolo.
+- Use sempre `<PleioneMark />` ou `<PleioneIcon />` (geometria em `MARK_PATH`, `src/components/brand.tsx`). Não redesenhe à mão.
 - **Uma cor só:** menta sobre grafite (principal) ou grafite sobre menta, branco ou névoa.
-- Abaixo de 24 px, use 14 raios (o `PleioneIcon` troca sozinho).
-- **Não gira.** O anel girando é a assinatura do ORION.
-- Ícone do app e favicon: fundo grafite `#1D231F`, raios menta `#D7F8D9`, cantos de 22%.
+- **Não gira** como enfeite. No mapa, a Seta pode apontar o rumo do veículo.
+- Ícone do app e favicon: fundo grafite `#1D231F`, Seta menta `#D7F8D9` a 62% da caixa, canto no raio padrão.
 
 ## 3. Cor
 
@@ -52,8 +52,9 @@ Origem: **menta `#D7F8D9`** e **grafite `#1D231F`**. Névoa e grafite cobrem 90%
 ## 4. Tipografia e forma
 
 - **Gambetta** (Newsreader de reserva) em títulos e números, com itálico para ênfase; **Inter** no texto; **Space Mono** em códigos, placas e rótulos.
-- Cantos retos: 2 · 4 · 6 px. Contorno de 1 px no lugar de sombra. Espaço em múltiplos de 4.
-- Paradas de rota são **quadradas**.
+- **Raio único (padrão):** tudo o que tem curva usa o mesmo raio que constrói a Seta, `--radius-pleione: 10px`. Todas as classes `rounded-*` apontam para ele; não use raio solto (`rounded-[…]`, `border-radius` em px). Elemento menor que 20 px fica redondo por inteiro, como as bolas do símbolo.
+- Contorno de 1 px no lugar de sombra. Espaço em múltiplos de 4.
+- Paradas de rota usam o raio padrão; as pequenas viram bolas.
 
 ## 5. Movimento
 
@@ -61,9 +62,9 @@ Mesmos tempos e mesma curva do ORION: `cubic-bezier(.2,.7,.2,1)`. Com `prefers-r
 
 | Efeito | Onde | Tempo | Classe |
 |---|---|---|---|
-| Abertura do símbolo (raios crescem do centro) | login, landing | 21 × 40 ms | `motion="reveal"` |
-| Respiro (raios mudam de comprimento) | **só login e landing page** | ciclo de 6 s | `motion="breathe"` |
-| Carregando (onda nos raios, sem girar) | carregamento de telas, botões | volta de 1,6 s | `motion="loading"` |
+| Abertura do símbolo (a Seta sobe e aparece) | login, landing | 560 ms | `motion="reveal"` |
+| Respiro (a Seta respira devagar) | **só login e landing page** | ciclo de 6 s | `motion="breathe"` |
+| Carregando (a Seta avança, sai por cima e volta por baixo) | carregamento de telas, botões | volta de 1,6 s | `motion="loading"` |
 | Entrada em cascata | cartões, linhas de tabela | 240 ms, +60 ms cada | `.enter` + `--i` |
 | Números que contam | indicadores | 1,4 s | `<CountUp />` |
 | Rota se desenha | mapa, ao validar a rota | 2,4 s | `draw` no `RouteMap` |
@@ -73,6 +74,7 @@ Mesmos tempos e mesma curva do ORION: `cubic-bezier(.2,.7,.2,1)`. Com `prefers-r
 ## 6. Checklist
 
 - [ ] Símbolo vindo de `<PleioneMark />`, em uma cor só, sem girar.
+- [ ] Toda curva no raio padrão (`rounded-*` ou `var(--radius-pleione)`), nenhum raio solto.
 - [ ] Cores pelos papéis (`bg-action`, `text-fg`, `bg-accent`…), sem hex solto em telas do sistema.
 - [ ] Situação sempre com rótulo; atenção, crítico e info iguais às do ORION.
 - [ ] Respiro só no login e na landing page.

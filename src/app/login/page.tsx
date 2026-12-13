@@ -57,7 +57,7 @@ export default async function LoginPage() {
           </section>
 
           <main className="flex justify-center">
-            <div className="enter flex w-full max-w-[400px] flex-col gap-[18px] rounded-[10px] border border-[#2E3832] bg-[#1D231F]/92 p-8 shadow-[0_30px_80px_-20px_rgba(0,0,0,.7)] backdrop-blur-md sm:p-10">
+            <div className="enter flex w-full max-w-[400px] flex-col gap-[18px] rounded-md border border-[#2E3832] bg-[#1D231F]/92 p-8 shadow-[0_30px_80px_-20px_rgba(0,0,0,.7)] backdrop-blur-md sm:p-10">
               <div>
                 <h1 className="text-[28px] leading-tight">Bom te ver de novo</h1>
                 <p className="mt-1.5 text-sm text-[#9FACA3]">Entre para acompanhar suas cargas.</p>
@@ -92,7 +92,7 @@ export default async function LoginPage() {
             <span className="ticker inline-flex gap-8 whitespace-nowrap">
               {[...TICKER, ...TICKER].map((t, i) => (
                 <span key={i}>
-                  {t} <span className="text-[#46524A]">■</span>
+                  {t} <span className="text-[#46524A]">●</span>
                 </span>
               ))}
             </span>

@@ -106,15 +106,15 @@ export function LoginScene({ routes }: { routes: SceneRoute[] }) {
           ctx!.stroke();
         }
 
-        // paradas: acendem quando o caminhão passa e apagam devagar
+        // paradas (bolas, como as do símbolo): acendem quando o caminhão passa e apagam devagar
         p.stops.forEach(([x, y], j) => {
-          if (j === 0) { ctx!.fillStyle = "rgba(215,248,217,.55)"; ctx!.fillRect(x - 4, y - 4, 8, 8); return; }
+          if (j === 0) { ctx!.fillStyle = "rgba(215,248,217,.55)"; ctx!.beginPath(); ctx!.arc(x, y, 4, 0, Math.PI * 2); ctx!.fill(); return; }
           const since = d - p.stopAt[j];
           const glow = since >= 0 ? Math.max(0, 1 - since / (p.len * 0.35)) : 0;
           const s = 5 + glow * 3;
           ctx!.fillStyle = glow > 0 ? `rgba(99,196,115,${0.35 + glow * 0.65})` : "rgba(215,248,217,.18)";
-          ctx!.fillRect(x - s / 2, y - s / 2, s, s);
-          if (glow > 0.6) { ctx!.strokeStyle = `rgba(215,248,217,${(glow - 0.6) * 1.5})`; ctx!.lineWidth = 1; ctx!.strokeRect(x - s, y - s, s * 2, s * 2); }
+          ctx!.beginPath(); ctx!.arc(x, y, s / 2, 0, Math.PI * 2); ctx!.fill();
+          if (glow > 0.6) { ctx!.strokeStyle = `rgba(215,248,217,${(glow - 0.6) * 1.5})`; ctx!.lineWidth = 1; ctx!.beginPath(); ctx!.arc(x, y, s, 0, Math.PI * 2); ctx!.stroke(); }
         });
 
         // cabeça do caminhão
@@ -122,7 +122,7 @@ export function LoginScene({ routes }: { routes: SceneRoute[] }) {
         ctx!.shadowColor = "rgba(215,248,217,.9)";
         ctx!.shadowBlur = 14;
         ctx!.fillStyle = "#D7F8D9";
-        ctx!.fillRect(hx - 3.5, hy - 3.5, 7, 7);
+        ctx!.beginPath(); ctx!.arc(hx, hy, 3.5, 0, Math.PI * 2); ctx!.fill();
         ctx!.shadowBlur = 0;
         }
       });

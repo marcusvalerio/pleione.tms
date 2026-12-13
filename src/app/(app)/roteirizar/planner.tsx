@@ -340,7 +340,7 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
               <CardHeader title="Sequência e horários" description="Use as setas para trocar a ordem; a rota é recalculada na hora." />
               <ol className="divide-y divide-line">
                 <li className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                  <span className="size-3.5 shrink-0 bg-fg" aria-hidden />
+                  <span className="size-3.5 shrink-0 rounded-full bg-fg" aria-hidden />
                   <span className="flex-1 text-fg">{ORIGIN.label}</span>
                   <span className="code">saída {departure}</span>
                 </li>

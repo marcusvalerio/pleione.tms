@@ -26,11 +26,11 @@ export default function Landing() {
       </header>
 
       <section className="relative overflow-hidden">
-        {/* respiro: os 21 raios mudam de comprimento devagar, cortados pela borda */}
+        {/* respiro: a Seta respira devagar, cortada pela borda */}
         <div aria-hidden className="pointer-events-none absolute top-1/2 right-[-48vw] w-[min(120vw,1000px)] -translate-y-1/2 text-mint opacity-25 sm:right-[-30vw] sm:opacity-60 lg:right-[-22vw] lg:opacity-90 xl:right-[-14vw]">
           <PleioneMark size="100%" motion="breathe" />
         </div>
-        {/* degradê: o título fica sempre limpo, os raios aparecem à direita */}
+        {/* degradê: o título fica sempre limpo, a Seta aparece à direita */}
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-graphite from-35% via-graphite/60 via-55% to-transparent to-75%" />
         <div className="relative mx-auto max-w-[1200px] px-4 pt-16 pb-28 sm:px-8 lg:pt-24 lg:pb-40">
           <p className="font-mono text-xs text-[#9FACA3]">pleione tms · gestão de transportes</p>

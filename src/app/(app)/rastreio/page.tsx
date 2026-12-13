@@ -107,7 +107,7 @@ export default async function Rastreio() {
 function Legend({ cls, label }: { cls: string; label: string }) {
   return (
     <span className="flex items-center gap-1.5">
-      <span className={`size-2.5 ${cls}`} aria-hidden />
+      <span className={`size-2.5 rounded-full ${cls}`} aria-hidden />
       {label}
     </span>
   );

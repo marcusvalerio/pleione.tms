@@ -32,7 +32,7 @@ export default function Integracao() {
         ].map((s) => (
           <Card key={s.n} className="p-4">
             <div className="flex items-center gap-2">
-              <span className="size-3 ring-1 ring-line-strong" style={{ background: s.c }} />
+              <span className="size-3 rounded-full ring-1 ring-line-strong" style={{ background: s.c }} />
               <span className="font-display text-xl text-fg">{s.n}</span>
               <span className="eyebrow">{s.r}</span>
             </div>

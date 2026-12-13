@@ -235,13 +235,13 @@ function DeliveriesChart({ data: DELIVERIES_14D }: { data: { day: string; ok: nu
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-4 text-xs text-fg-2">
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 bg-fg" /> No prazo
+          <span className="size-2.5 rounded-full bg-fg" /> No prazo
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 bg-warn" /> Com atraso
+          <span className="size-2.5 rounded-full bg-warn" /> Com atraso
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2.5 bg-transit" /> Hoje (parcial)
+          <span className="size-2.5 rounded-full bg-transit" /> Hoje (parcial)
         </span>
       </figcaption>
     </figure>

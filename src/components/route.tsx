@@ -23,7 +23,7 @@ export function RouteStop({ state, title, detail, aside, last }: { state: StopSt
   return (
     <li className={cn("relative grid grid-cols-[28px_minmax(0,1fr)_auto] items-start gap-3", last ? "" : "pb-5")}>
       {!last ? <span aria-hidden className={cn("absolute top-[18px] -bottom-0.5 left-[13px] w-0.5", state === "done" ? "bg-route" : "bg-line-strong")} /> : null}
-      <span aria-hidden className={cn("relative z-10 mx-auto mt-[3px] size-3.5 rounded-[1px] border-[3px]", pin[state])} />
+      <span aria-hidden className={cn("relative z-10 mx-auto mt-[3px] size-3.5 rounded-md border-[3px]", pin[state])} />
       <div className="min-w-0">
         <p className="text-sm font-medium text-fg">{title}</p>
         {detail ? <div className="text-xs text-muted">{detail}</div> : null}
@@ -41,7 +41,7 @@ export function RouteDots({ done, total, alert }: { done: number; total: number;
         <span
           key={i}
           className={cn(
-            "size-2 rounded-[1px]",
+            "size-2 rounded-md",
             i < done ? "bg-route" : i === done && alert ? "bg-warn" : "border border-line-strong",
           )}
         />
