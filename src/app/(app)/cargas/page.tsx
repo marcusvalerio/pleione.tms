@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card, EmptyState, PageHeader, StatusBadge, buttonClass, cn } from "@/components/ui";
+import { Card, EmptyState, PageHeader, StatusBadge, buttonClass, cn, focusRing } from "@/components/ui";
 import { RouteDots } from "@/components/route";
 import { getStore } from "@/server/store";
 import { STATUS } from "@/lib/labels";
@@ -42,7 +42,7 @@ export default async function Cargas({ searchParams }: { searchParams: Promise<{
               href={f.key ? `/cargas?status=${f.key}` : "/cargas"}
               role="tab"
               aria-selected={active}
-              className={cn("rounded-sm border px-2.5 py-1 text-xs", active ? "border-fg bg-fg text-canvas" : "border-line-strong bg-surface text-fg-2 hover:bg-subtle")}
+              className={cn("inline-flex min-h-11 items-center rounded-sm border px-3 text-xs md:min-h-9", focusRing, active ? "border-fg bg-fg text-canvas" : "border-line-strong bg-surface text-fg-2 hover:bg-subtle")}
             >
               {f.label}
             </Link>
@@ -52,7 +52,8 @@ export default async function Cargas({ searchParams }: { searchParams: Promise<{
       </div>
       <Card>
         {rows.length ? (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden overflow-x-auto md:block">
             <table className="table-base">
               <thead>
                 <tr>
@@ -97,6 +98,29 @@ export default async function Cargas({ searchParams }: { searchParams: Promise<{
               </tbody>
             </table>
           </div>
+          <ul className="divide-y divide-line md:hidden">
+            {rows.map((l) => (
+              <li key={l.code}>
+                <Link href={`/cargas/${l.code}`} className={cn("grid gap-1.5 px-4 py-3 text-sm hover:bg-subtle", focusRing)}>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="code font-semibold text-fg">{l.code}</span>
+                    <StatusBadge kind="load" status={l.status} />
+                  </span>
+                  <span className="text-fg">{l.destination}</span>
+                  <span className="text-xs text-muted">
+                    {l.vehiclePlate ?? "sem veículo"} · {driverById(l.driverId)?.name ?? "motorista a definir"}
+                  </span>
+                  <span className="flex items-center justify-between gap-2 text-xs text-fg-2">
+                    <RouteDots done={l.stops.filter((s) => s.status === "delivered").length} total={l.stops.length} alert={l.status === "incident" || l.status === "at_risk"} />
+                    <span className="font-mono">
+                      {num(l.weightKg)} kg · {brl(l.freight)}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          </>
         ) : (
           <EmptyState title="Nenhuma carga encontrada" description="Mude o filtro ou a busca." />
         )}

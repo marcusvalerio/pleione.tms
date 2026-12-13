@@ -5,7 +5,7 @@ import { logoutAction } from "@/server/actions/auth";
 import { ROLE_LABELS } from "@/lib/permissions";
 import { Sidebar } from "@/components/sidebar";
 import { ThemeSwitcher } from "@/components/theme-switcher";
-import { Badge } from "@/components/ui";
+import { Badge, cn, focusRing } from "@/components/ui";
 import { getStore } from "@/server/store";
 
 export const dynamic = "force-dynamic";
@@ -15,9 +15,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { source } = await getStore();
   const demo = isDemoMode();
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh lg:flex">
       <Sidebar />
-      <div className="lg:pl-60">
+      <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6 lg:h-16">
           <div className="flex min-w-0 items-center gap-2 text-sm">
             <span className="truncate font-medium text-fg">{user.companyName}</span>
@@ -38,12 +38,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
             <ThemeSwitcher />
             {!demo ? (
-              <Link href="/trocar-senha" className="rounded-md p-2 text-muted hover:bg-subtle hover:text-fg" title="Trocar senha" aria-label="Trocar senha">
+              <Link href="/trocar-senha" className={cn("grid size-11 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg", focusRing)} title="Trocar senha" aria-label="Trocar senha">
                 <KeyRound className="size-4" />
               </Link>
             ) : null}
             <form action={logoutAction}>
-              <button type="submit" className="rounded-md p-2 text-muted hover:bg-subtle hover:text-fg" title="Sair" aria-label="Sair">
+              <button type="submit" className={cn("grid size-11 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg", focusRing)} title="Sair" aria-label="Sair">
                 <LogOut className="size-4" />
               </button>
             </form>

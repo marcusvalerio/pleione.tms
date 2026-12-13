@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { cn } from "./ui";
+import { cn, focusRing } from "./ui";
 
 type Pref = "light" | "dark" | "system";
 const KEY = "pleione-theme";
@@ -49,7 +49,7 @@ export function ThemeSwitcher() {
           aria-label={`Tema ${label.toLowerCase()}`}
           title={`Tema: ${label}`}
           onClick={() => choose(value)}
-          className={cn("rounded-sm p-1.5", pref === value ? "bg-action text-on-action" : "text-muted hover:bg-subtle hover:text-fg")}
+          className={cn("grid size-11 place-items-center rounded-sm", focusRing, pref === value ? "bg-action text-on-action" : "text-muted hover:bg-subtle hover:text-fg")}
         >
           <Icon className="size-3.5" aria-hidden />
         </button>

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, CheckCircle2, MapPin, PackagePlus, Plus, Sparkles, Trash2 } from "lucide-react";
-import { Badge, Button, Card, CardBody, CardHeader, cn } from "@/components/ui";
+import { Badge, Button, Card, CardBody, CardHeader, cn, focusRing, touchTarget } from "@/components/ui";
 import { RouteMap, type MapPointState, type MapRoute } from "@/components/map/route-map";
 import type { Shipment } from "@/lib/demo-data";
 import { fmtClock, fmtDuration, schedule } from "@/lib/schedule";
@@ -210,7 +210,7 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
                 <button
                   type="button"
                   onClick={() => change(stops.filter((x) => x.id !== s.id))}
-                  className="rounded-sm p-1 text-muted hover:bg-subtle hover:text-fg"
+                  className={cn("rounded-sm p-1 text-muted hover:bg-subtle hover:text-fg", touchTarget, focusRing)}
                   aria-label={`Remover ${s.customer}`}
                 >
                   <Trash2 className="size-4" />
@@ -368,14 +368,14 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
                         ) : (
                           <Badge tone="success">Na janela</Badge>
                         )}
-                        <button type="button" disabled={k === 0 || loading} onClick={() => move(k, -1)} className="rounded-sm p-1 text-muted hover:bg-subtle disabled:opacity-30" aria-label={`Subir ${o.stop.customer}`}>
+                        <button type="button" disabled={k === 0 || loading} onClick={() => move(k, -1)} className={cn("rounded-sm p-1 text-muted hover:bg-subtle disabled:opacity-30", touchTarget, focusRing)} aria-label={`Subir ${o.stop.customer}`}>
                           <ArrowUp className="size-4" />
                         </button>
                         <button
                           type="button"
                           disabled={k === ordered.length - 1 || loading}
                           onClick={() => move(k, 1)}
-                          className="rounded-sm p-1 text-muted hover:bg-subtle disabled:opacity-30"
+                          className={cn("rounded-sm p-1 text-muted hover:bg-subtle disabled:opacity-30", touchTarget, focusRing)}
                           aria-label={`Descer ${o.stop.customer}`}
                         >
                           <ArrowDown className="size-4" />
@@ -408,10 +408,10 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
             <div className="grid place-items-center gap-3 px-6 py-16 text-center">
               <svg width="160" height="80" viewBox="0 0 160 80" aria-hidden>
                 <path d="M10 66 C 40 10, 70 70, 100 30 S 140 20, 150 14" fill="none" stroke="var(--line-strong)" strokeWidth="2.5" strokeDasharray="5 6" />
-                <rect x="4" y="60" width="12" height="12" fill="var(--fg)" />
-                <rect x="45" y="33" width="9" height="9" fill="var(--line-strong)" />
-                <rect x="95" y="25" width="9" height="9" fill="var(--line-strong)" />
-                <rect x="143" y="7" width="14" height="14" fill="var(--signal)" />
+                <circle cx="10" cy="66" r="6" fill="var(--fg)" />
+                <circle cx="49.5" cy="37.5" r="4.5" fill="var(--line-strong)" />
+                <circle cx="99.5" cy="29.5" r="4.5" fill="var(--line-strong)" />
+                <circle cx="150" cy="14" r="7" fill="var(--signal)" />
               </svg>
               <p className="font-display text-2xl text-fg">
                 Monte as paradas e clique em <em>Otimizar rota</em>

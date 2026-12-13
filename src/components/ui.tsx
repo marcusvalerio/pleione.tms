@@ -31,6 +31,12 @@ export function StatusBadge({ kind, status }: { kind: keyof typeof STATUS; statu
   return <Badge tone={s.tone}>{s.label}</Badge>;
 }
 
+/** Anel de foco: 2px cobalto com folga, só no teclado. */
+export const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+/** Área de toque mínima de 44px sem mudar o desenho (pseudo-elemento invisível centrado). */
+export const touchTarget =
+  "relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
+
 type Variant = "primary" | "signal" | "secondary" | "ghost";
 const variants: Record<Variant, string> = {
   primary: "bg-action text-on-action hover:bg-action-hover",
@@ -40,7 +46,9 @@ const variants: Record<Variant, string> = {
 };
 export function buttonClass(variant: Variant = "primary", size: "sm" | "md" = "md", className?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors disabled:opacity-60",
+    "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+    touchTarget,
+    focusRing,
     size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
     variants[variant],
     className,
@@ -102,19 +110,28 @@ export function Kpi({ label, value, unit, hint, tone, children }: { label: strin
   );
 }
 
-/** Barra de capacidade (peso, volume, valor). Acima de warnAt% fica em atenção. */
+export type CapacityLevel = "ok" | "warning" | "critical";
+/** Regra única de ocupação: até warnAt% ok, acima atenção, acima de 100% crítico. */
+export function capacityLevel(used: number, total: number, warnAt = 90): CapacityLevel {
+  const pct = total > 0 ? (used / total) * 100 : 0;
+  return pct > 100 ? "critical" : pct > warnAt ? "warning" : "ok";
+}
+
+/** Barra de capacidade (peso, volume, valor): ok, atenção (acima de warnAt%) e crítico (acima de 100%). */
 export function Capacity({ label, used, total, unit, color = "bg-fg", warnAt = 90 }: { label: string; used: number; total: number; unit: string; color?: string; warnAt?: number }) {
-  const pct = total > 0 ? Math.min(100, (used / total) * 100) : 0;
+  const raw = total > 0 ? (used / total) * 100 : 0;
+  const pct = Math.min(100, raw);
+  const level = capacityLevel(used, total, warnAt);
   return (
     <div className="grid gap-1.5">
-      <div className="flex justify-between text-xs text-fg-2">
+      <div className="flex justify-between gap-2 text-xs text-fg-2">
         <span>{label}</span>
-        <span className="font-mono">
-          {used.toLocaleString("pt-BR")} / {total.toLocaleString("pt-BR")} {unit}
+        <span className={cn("font-mono", level === "critical" && "font-semibold text-crit-fg", level === "warning" && "text-warn-fg")}>
+          {used.toLocaleString("pt-BR")} / {total.toLocaleString("pt-BR")} {unit} · {Math.round(raw)}%
         </span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-sm bg-chart-off" role="img" aria-label={`${label}: ${Math.round(pct)}%`}>
-        <div className={cn("h-full", pct > warnAt ? "bg-warn" : color)} style={{ width: `${pct}%` }} />
+      <div className="h-2.5 overflow-hidden rounded-full bg-chart-off" role="img" aria-label={`${label}: ${Math.round(raw)}%${level === "critical" ? ", acima da capacidade" : level === "warning" ? ", perto do limite" : ""}`}>
+        <div className={cn("h-full", level === "critical" ? "bg-crit" : level === "warning" ? "bg-warn" : color)} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

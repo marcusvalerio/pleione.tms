@@ -1,26 +1,8 @@
-import { z } from "zod";
 import { authorizeApi } from "@/server/auth/session";
 import { ORIGIN_COORDS } from "@/lib/demo-data";
 import { geocode, optimize, routeInOrder } from "@/server/routing";
+import { RoutePlanBody } from "@/lib/schemas";
 
-const hhmm = z.string().regex(/^\d{2}:\d{2}$/);
-const Body = z.object({
-  mode: z.enum(["optimize", "keep"]),
-  departure: hhmm.default("06:00"),
-  stops: z
-    .array(
-      z.object({
-        id: z.string(),
-        address: z.string().min(5),
-        /** Coordenada já conhecida (ex.: pino ajustado à mão); pula a geocodificação. */
-        at: z.tuple([z.number(), z.number()]).optional(),
-        window: z.tuple([hhmm, hhmm]).nullable().optional(),
-        serviceMin: z.number().min(0).max(240).default(20),
-      }),
-    )
-    .min(1)
-    .max(25),
-});
 
 /**
  * POST /api/roteirizacao
@@ -31,7 +13,7 @@ const Body = z.object({
 export async function POST(req: Request) {
   const auth = await authorizeApi("route.plan");
   if (auth instanceof Response) return auth;
-  const parsed = Body.safeParse(await req.json().catch(() => null));
+  const parsed = RoutePlanBody.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Informe de 1 a 25 paradas com endereço." }, { status: 400 });
   const { mode, stops, departure } = parsed.data;
 
@@ -60,6 +42,7 @@ export async function POST(req: Request) {
       informed: { km: informed.km, min: informed.min },
     });
   } catch (e) {
-    return Response.json({ error: e instanceof Error ? e.message : "Falha ao roteirizar." }, { status: 502 });
+    console.error("[api/roteirizacao] falha ao roteirizar", e);
+    return Response.json({ error: "Falha ao roteirizar." }, { status: 500 });
   }
 }

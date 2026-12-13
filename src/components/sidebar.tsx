@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { PleioneLogo } from "./brand";
-import { cn } from "./ui";
+import { cn, focusRing, touchTarget } from "./ui";
 
 const NAV: { section: string; items: { label: string; href: string; icon: LucideIcon; soon?: boolean }[] }[] = [
   {
@@ -69,7 +69,9 @@ export function Sidebar() {
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-2.5 border-l-[3px] px-2 py-1.5 text-sm transition-[background-color,color,border-color] duration-200 ease-[cubic-bezier(.2,.7,.2,1)]",
+                      "flex min-h-11 items-center gap-2.5 border-l-[3px] px-2 py-1.5 text-sm lg:min-h-9",
+                      focusRing,
+                      " transition-[background-color,color,border-color] duration-200 ease-[cubic-bezier(.2,.7,.2,1)]",
                       active ? "border-signal bg-signal-soft font-semibold text-signal-fg" : "border-transparent text-fg-2 hover:bg-subtle hover:text-fg",
                     )}
                   >
@@ -87,7 +89,7 @@ export function Sidebar() {
   );
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
+      <aside className="sticky top-0 z-30 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-surface lg:flex">
         <div className="flex h-16 items-center border-b border-line px-4">
           <Link href="/painel">
             <PleioneLogo />
@@ -99,7 +101,7 @@ export function Sidebar() {
         <Link href="/painel">
           <PleioneLogo size={24} descriptor={false} />
         </Link>
-        <button type="button" onClick={() => setOpen(true)} className="rounded-md p-2 text-fg-2 hover:bg-subtle" aria-label="Abrir menu" aria-expanded={open}>
+        <button type="button" onClick={() => setOpen(true)} className={cn("grid size-11 place-items-center rounded-md text-fg-2 hover:bg-subtle", focusRing)} aria-label="Abrir menu" aria-expanded={open}>
           <Menu className="size-5" />
         </button>
       </div>
@@ -109,7 +111,7 @@ export function Sidebar() {
           <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-surface">
             <div className="flex h-14 items-center justify-between border-b border-line px-4">
               <PleioneLogo size={24} descriptor={false} />
-              <button type="button" onClick={() => setOpen(false)} className="rounded-md p-2 text-muted hover:bg-subtle" aria-label="Fechar menu">
+              <button type="button" onClick={() => setOpen(false)} className={cn("grid size-11 place-items-center rounded-md text-muted hover:bg-subtle", focusRing)} aria-label="Fechar menu">
                 <X className="size-5" />
               </button>
             </div>

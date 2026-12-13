@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Badge, Button, Capacity, Card, CardBody, CardHeader, StatusBadge } from "@/components/ui";
+import { Badge, Button, Capacity, Card, CardBody, CardHeader, StatusBadge, cn } from "@/components/ui";
 import type { Shipment, Vehicle } from "@/lib/demo-data";
 import { brl, fmtDate, num } from "@/lib/format";
 
@@ -21,7 +21,10 @@ export function LoadBuilder({ shipments, vehicles }: { shipments: Shipment[]; ve
     () => sel.reduce((t, s) => ({ kg: t.kg + s.weightKg, m3: t.m3 + s.volumeM3, nf: t.nf + s.invoiceValue, vol: t.vol + s.volumes }), { kg: 0, m3: 0, nf: 0, vol: 0 }),
     [sel],
   );
-  const over = vehicle ? totals.kg > vehicle.capacityKg || totals.m3 > vehicle.capacityM3 : false;
+  const overKg = vehicle ? totals.kg - vehicle.capacityKg : 0;
+  const overM3 = vehicle ? totals.m3 - vehicle.capacityM3 : 0;
+  const over = overKg > 0 || overM3 > 0;
+  const overText = [overKg > 0 ? `${num(overKg)} kg` : null, overM3 > 0 ? `${num(Number(overM3.toFixed(1)))} m³` : null].filter(Boolean).join(" e ");
   const blocked = sel.some((s) => s.status === "waiting");
 
   /** Cria a carga: o servidor geocodifica, otimiza a ordem respeitando as janelas e grava. */
@@ -78,7 +81,12 @@ export function LoadBuilder({ shipments, vehicles }: { shipments: Shipment[]; ve
             </thead>
             <tbody>
               {shipments.map((s) => (
-                <tr key={s.order} className="cursor-pointer" onClick={() => toggle(s.order)}>
+                <tr
+                  key={s.order}
+                  aria-selected={picked.includes(s.order)}
+                  className={cn("cursor-pointer transition-colors", picked.includes(s.order) ? "bg-signal-soft hover:bg-signal-soft" : "hover:bg-subtle")}
+                  onClick={() => toggle(s.order)}
+                >
                   <td>
                     <input
                       id={`sel-${s.order}`}
@@ -148,6 +156,11 @@ export function LoadBuilder({ shipments, vehicles }: { shipments: Shipment[]; ve
           <Button variant="primary" disabled={!sel.length || over || blocked || saving} onClick={create}>
             {saving ? "Roteirizando e criando…" : `Criar carga com ${sel.length} pedido${sel.length === 1 ? "" : "s"}`}
           </Button>
+          {over && vehicle ? (
+            <p role="status" className="rounded-md bg-crit-bg px-3 py-2 text-sm text-crit-fg">
+              Passou {overText} da capacidade do {vehicle.plate}. Tire pedidos da seleção ou escolha um veículo maior para liberar a criação.
+            </p>
+          ) : null}
           {err ? <p role="alert" className="rounded-md bg-crit-bg px-3 py-2 text-sm text-crit-fg">{err}</p> : null}
           {created ? (
             <p role="status" className="rounded-md bg-ok-bg px-3 py-2 text-sm text-ok-fg">
