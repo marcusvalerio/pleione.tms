@@ -22,7 +22,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="flex min-w-0 items-center gap-2 overflow-hidden text-sm">
             <span className="truncate font-medium text-fg">{user.companyName}</span>
             {user.companyIsDemo ? <Badge tone="warning">Demonstração</Badge> : null}
-            {source === "demo" ? <Badge tone="neutral" className="hidden sm:inline-flex">Sem banco</Badge> : null}
+            {source === "demo" ? (
+              <span className="hidden sm:contents">
+                <Badge tone="neutral">Sem banco</Badge>
+              </span>
+            ) : null}
           </div>
           <form action="/cargas" className="ml-auto hidden w-full max-w-sm md:block" role="search">
             <label className="relative block">
