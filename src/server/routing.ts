@@ -19,33 +19,73 @@ export interface Geocoded {
   precision: "exato" | "rua" | "cidade";
 }
 
-const cache = new Map<string, Geocoded | null>();
-let lastCall = 0;
+const GEOCODE_TIMEOUT_MS = 8000;
+const CACHE_LIMIT = 500;
+const MIN_INTERVAL_MS = 1100;
 
-/** Nominatim pede no máximo 1 requisição por segundo. */
-async function throttle() {
-  const wait = lastCall + 1100 - Date.now();
-  if (wait > 0) await new Promise((ok) => setTimeout(ok, wait));
-  lastCall = Date.now();
+/** Cache LRU simples: Map mantém ordem de inserção; reinserir no acesso move para o fim. */
+const cache = new Map<string, Geocoded | null>();
+function cacheGet(key: string) {
+  if (!cache.has(key)) return undefined;
+  const v = cache.get(key)!;
+  cache.delete(key);
+  cache.set(key, v);
+  return v;
+}
+function cacheSet(key: string, v: Geocoded | null) {
+  cache.delete(key);
+  cache.set(key, v);
+  while (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value!);
+}
+
+/**
+ * Fila de 1 requisição por segundo (regra do Nominatim). Cada chamada encadeia na anterior,
+ * então requisições concorrentes não disparam juntas.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+let lastCall = 0;
+function enqueue<T>(job: () => Promise<T>): Promise<T> {
+  const run = queue.then(async () => {
+    const wait = lastCall + MIN_INTERVAL_MS - Date.now();
+    if (wait > 0) await new Promise((ok) => setTimeout(ok, wait));
+    lastCall = Date.now();
+    return job();
+  });
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+/** Só para testes: zera cache e fila. */
+export function __resetGeocoder() {
+  cache.clear();
+  queue = Promise.resolve();
+  lastCall = 0;
 }
 
 export async function geocode(address: string): Promise<Geocoded | null> {
   const key = address.trim().toLowerCase();
-  if (cache.has(key)) return cache.get(key)!;
-  await throttle();
-  const url = `${GEOCODER}/search?format=jsonv2&limit=1&countrycodes=br&addressdetails=1&q=${encodeURIComponent(address)}`;
-  const res = await fetch(url, { headers: { "User-Agent": USER_AGENT, "Accept-Language": "pt-BR" } });
-  if (!res.ok) throw new Error(`Geocodificação indisponível (${res.status})`);
-  const [hit] = (await res.json()) as { lat: string; lon: string; display_name: string; addresstype?: string; address?: { house_number?: string } }[];
-  const out: Geocoded | null = hit
-    ? {
-        at: [round5(Number(hit.lat)), round5(Number(hit.lon))],
-        label: hit.display_name,
-        precision: hit.address?.house_number ? "exato" : ["city", "town", "municipality", "village", "county", "state"].includes(hit.addresstype ?? "") ? "cidade" : "rua",
-      }
-    : null;
-  cache.set(key, out);
-  return out;
+  const hitCache = cacheGet(key);
+  if (hitCache !== undefined) return hitCache;
+  return enqueue(async () => {
+    const again = cacheGet(key); // outra chamada na fila pode ter resolvido o mesmo endereço
+    if (again !== undefined) return again;
+    const url = `${GEOCODER}/search?format=jsonv2&limit=1&countrycodes=br&addressdetails=1&q=${encodeURIComponent(address)}`;
+    const res = await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, "Accept-Language": "pt-BR" },
+      signal: AbortSignal.timeout(GEOCODE_TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`Geocodificação indisponível (${res.status})`);
+    const [hit] = (await res.json()) as { lat: string; lon: string; display_name: string; addresstype?: string; address?: { house_number?: string } }[];
+    const out: Geocoded | null = hit
+      ? {
+          at: [round5(Number(hit.lat)), round5(Number(hit.lon))],
+          label: hit.display_name,
+          precision: hit.address?.house_number ? "exato" : ["city", "town", "municipality", "village", "county", "state"].includes(hit.addresstype ?? "") ? "cidade" : "rua",
+        }
+      : null;
+    cacheSet(key, out);
+    return out;
+  });
 }
 
 export interface RoutedPath {

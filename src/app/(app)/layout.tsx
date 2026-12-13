@@ -19,10 +19,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar />
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-4 border-b border-line bg-surface/95 px-4 backdrop-blur sm:px-6 lg:h-16">
-          <div className="flex min-w-0 items-center gap-2 text-sm">
+          <div className="flex min-w-0 items-center gap-2 overflow-hidden text-sm">
             <span className="truncate font-medium text-fg">{user.companyName}</span>
             {user.companyIsDemo ? <Badge tone="warning">Demonstração</Badge> : null}
-            {source === "demo" ? <Badge tone="neutral">Sem banco</Badge> : null}
+            {source === "demo" ? <Badge tone="neutral" className="hidden sm:inline-flex">Sem banco</Badge> : null}
           </div>
           <form action="/cargas" className="ml-auto hidden w-full max-w-sm md:block" role="search">
             <label className="relative block">
@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <input name="q" className="input pl-9" placeholder="Buscar carga, NF, placa ou cliente" />
             </label>
           </form>
-          <div className="ml-auto flex items-center gap-3 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3 md:ml-0">
             <div className="hidden text-right leading-tight sm:block">
               <p className="text-sm font-medium text-fg">{user.name}</p>
               <p className="text-xs text-muted">{ROLE_LABELS[user.role]}</p>

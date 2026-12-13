@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { PleioneLogo } from "./brand";
-import { cn, focusRing, touchTarget } from "./ui";
+import { cn, focusRing } from "./ui";
 
 const NAV: { section: string; items: { label: string; href: string; icon: LucideIcon; soon?: boolean }[] }[] = [
   {
@@ -69,7 +69,7 @@ export function Sidebar() {
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-11 items-center gap-2.5 border-l-[3px] px-2 py-1.5 text-sm lg:min-h-9",
+                      "flex min-h-11 items-center gap-2.5 border-l-[3px] px-2 py-1.5 text-sm",
                       focusRing,
                       " transition-[background-color,color,border-color] duration-200 ease-[cubic-bezier(.2,.7,.2,1)]",
                       active ? "border-signal bg-signal-soft font-semibold text-signal-fg" : "border-transparent text-fg-2 hover:bg-subtle hover:text-fg",
