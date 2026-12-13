@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "../db";
+import { db, tenantTx } from "../db";
 import type { Role } from "@/lib/permissions";
 import { verifyPassword } from "./password";
 
@@ -68,6 +68,9 @@ export async function listDemoUsers(): Promise<{ email: string; name: string; ro
 export async function audit(user: Pick<SessionUser, "id" | "companyId">, action: string, entity?: { type: string; id?: string; code?: string }) {
   const sql = db();
   if (!sql) return;
-  await sql`insert into tms.audit_log (company_id, user_id, action, entity_type, entity_id, entity_code)
-            values (${user.companyId}, ${user.id}, ${action}, ${entity?.type ?? null}, ${entity?.id ?? null}, ${entity?.code ?? null})`;
+  // audit_log tem RLS: grava com app.company_id da empresa do usuário
+  await tenantTx(sql, user.companyId, (q) => [
+    q`insert into tms.audit_log (company_id, user_id, action, entity_type, entity_id, entity_code)
+      values (${user.companyId}, ${user.id}, ${action}, ${entity?.type ?? null}, ${entity?.id ?? null}, ${entity?.code ?? null})`,
+  ]);
 }

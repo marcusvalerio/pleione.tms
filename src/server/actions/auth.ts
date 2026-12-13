@@ -6,6 +6,7 @@ import type { ActionState } from "@/lib/action-state";
 import { db } from "../db";
 import { hashPassword, passwordProblem, verifyPassword } from "../auth/password";
 import { endSession, getSessionUser, isDemoMode, startSession } from "../auth/session";
+import { revokeAllUserSessions } from "../auth/sessions";
 import { AmbiguousLoginError, audit, authenticate } from "../auth/users";
 import { loginLimiter } from "../auth/rate-limit";
 
@@ -33,7 +34,7 @@ export async function loginAction(_: ActionState, formData: FormData): Promise<A
     return fail("E-mail ou senha inválidos.");
   }
   loginLimiter.reset(limitKey);
-  await startSession(user.id);
+  await startSession(user);
   await db()!`update tms.users set last_login_at = now() where id = ${user.id}`;
   await audit(user, "auth.login", { type: "user", id: user.id, code: user.email });
   redirect(user.mustChangePassword ? "/trocar-senha" : "/painel");
@@ -60,6 +61,10 @@ export async function changePasswordAction(_: ActionState, formData: FormData): 
   if (!(await verifyPassword(current, row?.password_hash ?? null))) return fail("A senha atual está incorreta.");
   if (current === next) return fail("A nova senha precisa ser diferente da atual.");
   await sql`update tms.users set password_hash = ${await hashPassword(next)}, must_change_password = false where id = ${user.id}`;
+  // troca de senha encerra todas as sessões do usuário (inclusive em outros aparelhos);
+  // este aparelho recebe uma sessão nova para não precisar entrar de novo
+  await revokeAllUserSessions(user.id);
+  await startSession(user);
   await audit(user, "auth.password_changed", { type: "user", id: user.id, code: user.email });
   redirect("/painel");
 }

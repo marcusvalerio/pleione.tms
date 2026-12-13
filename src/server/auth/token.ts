@@ -5,6 +5,8 @@ import path from "node:path";
 /** Token de sessão: base64url(payload).assinaturaHMAC — sem dados sensíveis no payload. */
 export interface SessionPayload {
   uid: string;
+  /** id da linha em tms.sessions (revogável). Ausente só em tokens antigos, que são recusados com banco. */
+  sid?: string;
   exp: number;
 }
 
@@ -41,8 +43,8 @@ function sign(data: string, secret: string): string {
   return createHmac("sha256", secret).update(data).digest("base64url");
 }
 
-export function createToken(uid: string, ttlSeconds: number, secret = getSessionSecret()): string {
-  const payload: SessionPayload = { uid, exp: Math.floor(Date.now() / 1000) + ttlSeconds };
+export function createToken(uid: string, ttlSeconds: number, secret = getSessionSecret(), sid?: string): string {
+  const payload: SessionPayload = { uid, ...(sid ? { sid } : {}), exp: Math.floor(Date.now() / 1000) + ttlSeconds };
   const data = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return `${data}.${sign(data, secret)}`;
 }
@@ -57,6 +59,7 @@ export function verifyToken(token: string | undefined, secret = getSessionSecret
   try {
     const payload = JSON.parse(Buffer.from(data, "base64url").toString()) as SessionPayload;
     if (typeof payload.uid !== "string" || typeof payload.exp !== "number") return null;
+    if (payload.sid !== undefined && typeof payload.sid !== "string") return null;
     if (payload.exp < Math.floor(Date.now() / 1000)) return null;
     return payload;
   } catch {

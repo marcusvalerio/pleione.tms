@@ -1,6 +1,6 @@
 import { authorizeApi } from "@/server/auth/session";
 import { ORIGIN_COORDS } from "@/lib/demo-data";
-import { db } from "@/server/db";
+import { db, tenantTx } from "@/server/db";
 import { geocode, optimize, routeInOrder } from "@/server/routing";
 import { LoadBody } from "@/lib/schemas";
 
@@ -26,11 +26,15 @@ export async function POST(req: Request) {
   const parsed = LoadBody.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Dados da carga inválidos." }, { status: 400 });
   const { departure, stops, vehiclePlate } = parsed.data;
+  // toda leitura/escrita é da empresa da sessão: filtro explícito + app.company_id para o RLS
+  const cid = auth.companyId;
 
   try {
     // pedidos do ORION: precisam existir e estar livres
     const codes = [...new Set(stops.map((s) => s.shipment).filter((c): c is string => !!c))];
-    const ships = codes.length ? await sql`select * from tms.shipments where order_code = any(${codes})` : [];
+    const ships = codes.length
+      ? (await tenantTx(sql, cid, (q) => [q`select * from tms.shipments where company_id = ${cid} and order_code = any(${codes})`]))[0]
+      : [];
     const busy = ships.filter((s) => s.status !== "ready");
     if (busy.length) {
       return Response.json(
@@ -41,7 +45,9 @@ export async function POST(req: Request) {
     if (ships.length !== codes.length) return Response.json({ error: "Algum pedido não foi encontrado." }, { status: 404 });
 
     // veículo: precisa existir, estar disponível e comportar o peso/volume dos pedidos (422)
-    const vehicle = vehiclePlate ? (await sql`select * from tms.vehicles where plate = ${vehiclePlate}`)[0] : null;
+    const vehicle = vehiclePlate
+      ? ((await tenantTx(sql, cid, (q) => [q`select * from tms.vehicles where company_id = ${cid} and plate = ${vehiclePlate}`]))[0][0] ?? null)
+      : null;
     if (vehiclePlate && !vehicle) return Response.json({ error: "Veículo não encontrado." }, { status: 422 });
     const totals = ships.reduce(
       (t, s) => ({ kg: t.kg + Number(s.weight_kg ?? 0), m3: t.m3 + Number(s.volume_m3 ?? 0), nf: t.nf + Number(s.invoice_value ?? 0) }),
@@ -65,27 +71,32 @@ export async function POST(req: Request) {
       : await routeInOrder(ORIGIN_COORDS, pts);
     const ordered = route.order.map((i) => ({ stop: stops[i], at: pts[i], ship: ships.find((x) => x.order_code === stops[i].shipment) }));
 
-    const [{ n }] = await sql`select nextval('tms.load_code_seq')::int as n`;
+    // contador de código por empresa (tms.company_counters, migração 003)
+    const [[{ n }]] = await tenantTx(sql, cid, (q) => [
+      q`insert into tms.company_counters (company_id, name, value) values (${cid}, 'load_code', 2423)
+        on conflict (company_id, name) do update set value = tms.company_counters.value + 1
+        returning value::int as n`,
+    ]);
     const code = `CG-${String(n).padStart(5, "0")}`;
     const last = ordered[ordered.length - 1];
     const geometry = { coords: route.coords, stopIdx: route.stopIdx, legs: route.legs, km: Math.round(route.km), min: route.min };
 
-    await sql.transaction([
-      sql`insert into tms.loads (code, origin, destination, km, departure, status, vehicle_plate, carrier_id, dock, wave, weight_kg, volume_m3, invoice_value, freight, route)
-          values (${code}, 'CD Guarulhos · SP', ${cityOf(last.stop.address)}, ${route.km}, ${departure}, 'planned', ${vehicle?.plate ?? null},
+    await tenantTx(sql, cid, (sql) => [
+      sql`insert into tms.loads (company_id, code, origin, destination, km, departure, status, vehicle_plate, carrier_id, dock, wave, weight_kg, volume_m3, invoice_value, freight, route)
+          values (${cid}, ${code}, 'CD Guarulhos · SP', ${cityOf(last.stop.address)}, ${route.km}, ${departure}, 'planned', ${vehicle?.plate ?? null},
                   ${vehicle?.carrier_id ?? "own"}, 'D-01', ${ordered.find((o) => o.ship)?.ship?.wave ?? ""}, ${totals.kg}, ${totals.m3}, ${totals.nf}, 0, ${JSON.stringify(geometry)})`,
       ...ordered.map(
         (o, k) =>
-          sql`insert into tms.load_stops (load_code, seq, customer, city, address, "window", invoice, volumes, weight_kg, status, lat, lng)
-              values (${code}, ${k + 1}, ${o.stop.customer}, ${o.ship?.city ?? cityOf(o.stop.address)}, ${o.stop.address},
+          sql`insert into tms.load_stops (company_id, load_code, seq, customer, city, address, "window", invoice, volumes, weight_kg, status, lat, lng)
+              values (${cid}, ${code}, ${k + 1}, ${o.stop.customer}, ${o.ship?.city ?? cityOf(o.stop.address)}, ${o.stop.address},
                       ${o.stop.window ? `${o.stop.window[0].replace(":00", "h")}–${o.stop.window[1].replace(":00", "h")}` : "sem janela"},
                       '', ${o.ship?.volumes ?? 0}, ${o.ship?.weight_kg ?? 0}, 'pending', ${o.at[0]}, ${o.at[1]})`,
       ),
       // Reserva atômica: só pega pedidos ainda 'ready'. A transação HTTP do Neon não permite lógica
       // condicional entre comandos, então a guarda abaixo divide por zero (SQLSTATE 22012) quando
       // menos pedidos que o esperado foram reservados, abortando tudo (rollback) → 409.
-      sql`update tms.shipments set status = 'assigned', load_code = ${code} where order_code = any(${codes}) and status = 'ready'`,
-      sql`select 1 / (case when (select count(*) from tms.shipments where load_code = ${code} and status = 'assigned') = ${codes.length} then 1 else 0 end)`,
+      sql`update tms.shipments set status = 'assigned', load_code = ${code} where company_id = ${cid} and order_code = any(${codes}) and status = 'ready'`,
+      sql`select 1 / (case when (select count(*) from tms.shipments where company_id = ${cid} and load_code = ${code} and status = 'assigned') = ${codes.length} then 1 else 0 end)`,
     ]);
 
     return Response.json({ code, km: route.km, stops: ordered.length }, { status: 201 });

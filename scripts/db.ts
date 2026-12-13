@@ -49,11 +49,14 @@ async function migrate() {
 
 /** Empresa e usuários de demonstração (um por perfil). Senha de todos: pleione-demo. */
 async function seedAuth() {
-  const { rows } = await pool.query("select count(*)::int as n from tms.companies");
+  const { rows } = await pool.query("select count(*)::int as n from tms.users");
   if (rows[0].n > 0) return console.log("usuários já existem; seed de acesso ignorado");
   const hash = await hashPassword("pleione-demo");
+  // a migração 003 pode já ter criado a empresa de demonstração (backfill): reaproveita pelo CNPJ
   const [{ id }] = (
-    await pool.query("insert into tms.companies (name, legal_name, document, is_demo) values ($1, $2, $3, true) returning id", [
+    await pool.query(
+      `insert into tms.companies (name, legal_name, document, is_demo) values ($1, $2, $3, true)
+       on conflict (document) do update set name = excluded.name returning id`, [
       "MetalSupply Componentes",
       "MetalSupply Componentes Industriais Ltda.",
       "12345678000190",
@@ -78,6 +81,9 @@ async function seed() {
   const q = (text: string, values: unknown[]) => client.query(text, values);
   try {
     await client.query("begin");
+    // company_id das tabelas operacionais tem default = app.company_id (migração 003): tudo vai para a empresa demo
+    const [{ id: companyId }] = (await client.query("select id from tms.companies where document = '12345678000190'")).rows;
+    await client.query("select set_config('app.company_id', $1, true)", [companyId]);
     for (const c of CARRIERS)
       await q("insert into tms.carriers values ($1,$2,$3,$4,$5,$6,$7,$8,$9)", [c.id, c.name, c.cnpj, c.kind, c.regions, c.otif, c.costPerKg, c.loads30d, c.rntrc]);
     for (const v of VEHICLES)
