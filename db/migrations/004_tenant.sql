@@ -1,4 +1,4 @@
--- PLEIONE TMS · 003 · isolamento por empresa (multiempresa), sessões revogáveis e RLS
+-- PLEIONE TMS · 004 · isolamento por empresa (multiempresa), sessões revogáveis e RLS
 --
 -- Idempotente: pode rodar de novo sem efeito. Roda dentro da transação de scripts/db.ts (sem begin/commit aqui).
 -- Backfill: os dados operacionais existentes vão para a única empresa cadastrada. Com mais de uma empresa,
@@ -41,7 +41,8 @@ declare t text; bf uuid;
 begin
   bf := coalesce(nullif(current_setting('tms.backfill_company', true), '')::uuid,
                  (select id from tms.companies order by created_at limit 1));
-  foreach t in array array['carriers','vehicles','drivers','freight_tables','loads','load_stops','shipments','incidents','delivery_stats'] loop
+  foreach t in array array['carriers','vehicles','drivers','freight_tables','loads','load_stops','shipments','incidents','delivery_stats','dispatches','load_events'] loop
+    continue when to_regclass(format('tms.%I', t)) is null; -- dispatches/load_events só existem onde a 003_campo foi aplicada
     execute format('alter table tms.%I add column if not exists company_id uuid', t);
     if bf is not null then
       execute format('update tms.%I set company_id = $1 where company_id is null', t) using bf;
@@ -62,6 +63,11 @@ alter table tms.loads      drop constraint if exists loads_driver_id_fkey;
 alter table tms.loads      drop constraint if exists loads_carrier_id_fkey;
 alter table tms.load_stops drop constraint if exists load_stops_load_code_fkey;
 alter table tms.shipments  drop constraint if exists shipments_load_code_fkey;
+alter table if exists tms.dispatches  drop constraint if exists dispatches_load_code_fkey;
+alter table if exists tms.dispatches  drop constraint if exists dispatches_vehicle_plate_fkey;
+alter table if exists tms.dispatches  drop constraint if exists dispatches_driver_id_fkey;
+alter table if exists tms.load_events drop constraint if exists load_events_load_code_fkey;
+alter table tms.users drop constraint if exists users_driver_id_fkey; -- users.driver_id vem da 003_campo
 
 -- 3) PKs compostas (só troca se a PK atual ainda não tiver company_id)
 do $$
@@ -70,8 +76,9 @@ begin
   for r in select * from (values
       ('carriers', 'company_id, id'), ('vehicles', 'company_id, plate'), ('drivers', 'company_id, id'),
       ('freight_tables', 'company_id, id'), ('loads', 'company_id, code'), ('load_stops', 'company_id, load_code, seq'),
-      ('shipments', 'company_id, order_code'), ('incidents', 'company_id, id'), ('delivery_stats', 'company_id, day')) v(t, cols)
+      ('shipments', 'company_id, order_code'), ('incidents', 'company_id, id'), ('delivery_stats', 'company_id, day'), ('dispatches', 'company_id, load_code')) v(t, cols)
   loop
+    continue when to_regclass(format('tms.%I', r.t)) is null;
     if not exists (
       select 1 from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any (c.conkey)
       where c.conrelid = format('tms.%I', r.t)::regclass and c.contype = 'p' and a.attname = 'company_id'
@@ -93,8 +100,16 @@ begin
       ('loads',      'loads_vehicle_fk',      '(company_id, vehicle_plate) references tms.vehicles (company_id, plate)'),
       ('loads',      'loads_driver_fk',       '(company_id, driver_id) references tms.drivers (company_id, id)'),
       ('load_stops', 'load_stops_load_fk',    '(company_id, load_code) references tms.loads (company_id, code) on delete cascade'),
-      ('shipments',  'shipments_load_fk',     '(company_id, load_code) references tms.loads (company_id, code)')) v(t, name, def)
+      ('shipments',  'shipments_load_fk',     '(company_id, load_code) references tms.loads (company_id, code)'),
+      ('dispatches', 'dispatches_load_fk',    '(company_id, load_code) references tms.loads (company_id, code) on delete cascade'),
+      ('dispatches', 'dispatches_vehicle_fk', '(company_id, vehicle_plate) references tms.vehicles (company_id, plate)'),
+      ('dispatches', 'dispatches_driver_fk',  '(company_id, driver_id) references tms.drivers (company_id, id)'),
+      ('users',      'users_driver_fk',       '(company_id, driver_id) references tms.drivers (company_id, id)'),
+      ('load_events','load_events_load_fk',   '(company_id, load_code) references tms.loads (company_id, code) on delete cascade')) v(t, name, def)
   loop
+    continue when to_regclass(format('tms.%I', r.t)) is null;
+    continue when r.name = 'users_driver_fk' and not exists (
+      select 1 from information_schema.columns where table_schema = 'tms' and table_name = 'users' and column_name = 'driver_id');
     if not exists (select 1 from pg_constraint where conname = r.name) then
       execute format('alter table tms.%I add constraint %I foreign key %s', r.t, r.name, r.def);
     end if;
@@ -167,7 +182,8 @@ do $$
 declare t text;
 begin
   foreach t in array array['carriers','vehicles','drivers','freight_tables','loads','load_stops','shipments','incidents',
-                           'delivery_stats','audit_log','company_counters'] loop
+                           'delivery_stats','audit_log','company_counters','dispatches','load_events'] loop
+    continue when to_regclass(format('tms.%I', t)) is null;
     execute format('alter table tms.%I enable row level security', t);
     execute format('drop policy if exists tenant_isolation on tms.%I', t);
     execute format($p$create policy tenant_isolation on tms.%I
