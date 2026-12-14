@@ -228,7 +228,7 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
                 <button
                   type="button"
                   onClick={() => change(stops.filter((x) => x.id !== s.id))}
-                  className={cn("rounded-sm p-1 text-muted hover:bg-subtle hover:text-fg", touchTarget, focusRing)}
+                  className={cn("rounded-pill p-1 text-muted hover:bg-subtle hover:text-fg", touchTarget, focusRing)}
                   aria-label={`Remover ${s.customer}`}
                 >
                   <Trash2 className="size-4" />
@@ -365,7 +365,7 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
               <CardHeader title="Sequência e horários" description="Use as setas para trocar a ordem; a rota é recalculada na hora." />
               <ol className="divide-y divide-line">
                 <li className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                  <span className="size-3.5 shrink-0 rounded-full bg-fg" aria-hidden />
+                  <span className="size-3.5 shrink-0 rounded-pill bg-fg" aria-hidden />
                   <span className="flex-1 text-fg">{ORIGIN.label}</span>
                   <span className="code">saída {departure}</span>
                 </li>
@@ -393,14 +393,14 @@ export function Planner({ shipments }: { shipments: Shipment[] }) {
                         ) : (
                           <Badge tone="success">Na janela</Badge>
                         )}
-                        <button type="button" disabled={k === 0 || loading} onClick={() => move(k, -1)} className={cn("rounded-sm p-1 text-muted hover:bg-subtle disabled:opacity-30", touchTarget, focusRing)} aria-label={`Subir ${o.stop.customer}`}>
+                        <button type="button" disabled={k === 0 || loading} onClick={() => move(k, -1)} className={cn("rounded-pill p-1 text-muted hover:bg-subtle disabled:opacity-30", touchTarget, focusRing)} aria-label={`Subir ${o.stop.customer}`}>
                           <ArrowUp className="size-4" />
                         </button>
                         <button
                           type="button"
                           disabled={k === ordered.length - 1 || loading}
                           onClick={() => move(k, 1)}
-                          className={cn("rounded-sm p-1 text-muted hover:bg-subtle disabled:opacity-30", touchTarget, focusRing)}
+                          className={cn("rounded-pill p-1 text-muted hover:bg-subtle disabled:opacity-30", touchTarget, focusRing)}
                           aria-label={`Descer ${o.stop.customer}`}
                         >
                           <ArrowDown className="size-4" />

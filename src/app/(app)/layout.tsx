@@ -42,12 +42,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
             <ThemeSwitcher />
             {!demo ? (
-              <Link href="/trocar-senha" className={cn("grid size-11 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg", focusRing)} title="Trocar senha" aria-label="Trocar senha">
+              <Link href="/trocar-senha" className={cn("grid size-11 place-items-center rounded-pill text-muted hover:bg-subtle hover:text-fg", focusRing)} title="Trocar senha" aria-label="Trocar senha">
                 <KeyRound className="size-4" />
               </Link>
             ) : null}
             <form action={logoutAction}>
-              <button type="submit" className={cn("grid size-11 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg", focusRing)} title="Sair" aria-label="Sair">
+              <button type="submit" className={cn("grid size-11 place-items-center rounded-pill text-muted hover:bg-subtle hover:text-fg", focusRing)} title="Sair" aria-label="Sair">
                 <LogOut className="size-4" />
               </button>
             </form>

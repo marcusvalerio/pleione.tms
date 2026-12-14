@@ -20,7 +20,7 @@ export default function Landing() {
           <PleioneIcon size={34} />
           <span className="font-display text-2xl tracking-tight lowercase">pleione</span>
         </span>
-        <Link href="/login" className="inline-flex h-9 items-center gap-1.5 rounded-md bg-mint px-4 text-sm font-semibold text-graphite hover:brightness-95">
+        <Link href="/login" className="inline-flex h-9 items-center gap-1.5 rounded-pill bg-mint px-4 text-sm font-semibold text-graphite hover:brightness-95">
           Entrar <ArrowRight className="size-4" aria-hidden />
         </Link>
       </header>
@@ -41,10 +41,10 @@ export default function Landing() {
             Roteirize, despache, acompanhe e confirme. Cargas, rotas pela estrada, frete e rastreio num sistema só, feito para a operação brasileira.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/login" className="inline-flex h-11 items-center gap-2 rounded-md bg-mint px-5 font-semibold text-graphite hover:brightness-95">
+            <Link href="/login" className="inline-flex h-11 items-center gap-2 rounded-pill bg-mint px-5 font-semibold text-graphite hover:brightness-95">
               Acessar o sistema <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <Link href="#recursos" className="inline-flex h-11 items-center rounded-md px-5 font-medium text-mint ring-1 ring-[#2E3832] ring-inset hover:bg-[#262E29]">
+            <Link href="#recursos" className="inline-flex h-11 items-center rounded-pill px-5 font-medium text-mint ring-1 ring-[#2E3832] ring-inset hover:bg-[#262E29]">
               Ver recursos
             </Link>
           </div>

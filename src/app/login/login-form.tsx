@@ -8,7 +8,7 @@ import { INITIAL_ACTION_STATE } from "@/lib/action-state";
 const DEMO_PASSWORD_HINT = "pleione-demo";
 
 const INPUT =
-  "h-12 w-full rounded-md border border-[#2E3832] bg-[#121613] px-3.5 text-[15px] text-[#EEF4EF] placeholder:text-[#7A887E] focus:border-[#D7F8D9] focus:ring-2 focus:ring-[#D7F8D9]/25 focus:outline-none";
+  "h-12 w-full rounded-pill border border-[#2E3832] bg-[#121613] px-5 text-[15px] text-[#EEF4EF] placeholder:text-[#7A887E] focus:border-[#D7F8D9] focus:ring-2 focus:ring-[#D7F8D9]/25 focus:outline-none";
 
 export function LoginForm({ demoUsers }: { demoUsers: { email: string; name: string; role: string; roleLabel: string }[] }) {
   const [state, action, pending] = useActionState(loginAction, INITIAL_ACTION_STATE);
@@ -36,7 +36,7 @@ export function LoginForm({ demoUsers }: { demoUsers: { email: string; name: str
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-[54px] items-center justify-center gap-2 rounded-md bg-[#D7F8D9] text-[15px] font-semibold text-[#1D231F] transition-[filter,transform] hover:brightness-105 active:scale-[.98] disabled:opacity-80"
+          className="inline-flex h-[54px] items-center justify-center gap-2 rounded-pill bg-[#D7F8D9] text-[15px] font-semibold text-[#1D231F] transition-[filter,transform] hover:brightness-105 active:scale-[.98] disabled:opacity-80"
         >
           {pending ? <PleioneMark size={20} motion="loading" /> : null}
           {pending ? "Entrando…" : "Entrar"}
@@ -62,7 +62,7 @@ export function LoginForm({ demoUsers }: { demoUsers: { email: string; name: str
                   setEmail(u.email);
                   setPassword(DEMO_PASSWORD_HINT);
                 }}
-                className="rounded-md border border-[#2E3832] px-2.5 py-2 text-left transition-colors hover:border-[#D7F8D9] hover:bg-[#262E29]"
+                className="rounded-pill border border-[#2E3832] px-4 py-1.5 text-left transition-colors hover:border-[#D7F8D9] hover:bg-[#262E29]"
               >
                 <span className="block text-xs font-medium text-[#EEF4EF]">{u.roleLabel}</span>
                 <span className="block truncate text-[11px] text-[#9FACA3]">{u.name}</span>

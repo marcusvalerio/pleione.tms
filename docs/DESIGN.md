@@ -52,9 +52,13 @@ Origem: **menta `#D7F8D9`** e **grafite `#1D231F`**. Névoa e grafite cobrem 90%
 ## 4. Tipografia e forma
 
 - **Gambetta** (Newsreader de reserva) em títulos e números, com itálico para ênfase; **Inter** no texto; **Space Mono** em códigos, placas e rótulos.
-- **Raio único (padrão):** tudo o que tem curva usa o mesmo raio que constrói a Seta, `--radius-pleione: 10px`. Todas as classes `rounded-*` apontam para ele; não use raio solto (`rounded-[…]`, `border-radius` em px). Elemento menor que 20 px fica redondo por inteiro, como as bolas do símbolo.
+- **Forma em duas regras: toda ponta é uma meia bola.**
+  - **Cápsula (`rounded-pill`, `--radius-pill: 9999px`)** para tudo o que é **ação de uma linha, sinal e controle**: botões (`Button`, `ButtonLink`, botões de ícone como tema, sair, menu), campos de uma linha (input, select, `TimeField`, busca), filtros e abas em chip (incluindo o grupo do seletor de tema, que vira uma cápsula inteira com bolas dentro), selos e `StatusBadge`, barras de progresso e ocupação (`Capacity`), itens do menu lateral, pontos, paradas e marcadores pequenos.
+  - **Raio 10 (`rounded-md`/`rounded-lg`, `--radius-pleione: 10px`)** para **superfícies**: cartões, painéis, tabelas, modais, mapa, avisos em bloco, textarea de várias linhas (`textarea.input` já volta ao raio 10), imagens e áreas grandes, a barra lateral e o ícone do app.
+  - Por que é a mesma família: num selo de 20 px de altura a cápsula tem ponta de **raio 10 exato**, a bola da Seta. A cápsula é o raio 10 levado até o fim; a superfície é o raio 10 num canto.
+  - Não use raio solto (`rounded-[…]`, `border-radius` em px). Grupo segmentado vira uma cápsula inteira, nunca cápsulas coladas. O anel de foco é `outline`, que segue o `border-radius`, então acompanha a forma sozinho.
 - Contorno de 1 px no lugar de sombra. Espaço em múltiplos de 4.
-- Paradas de rota usam o raio padrão; as pequenas viram bolas.
+- Paradas de rota e marcadores pequenos são bolas (`rounded-pill`).
 
 ## 5. Movimento
 
@@ -74,7 +78,7 @@ Mesmos tempos e mesma curva do ORION: `cubic-bezier(.2,.7,.2,1)`. Com `prefers-r
 ## 6. Checklist
 
 - [ ] Símbolo vindo de `<PleioneMark />`, em uma cor só, sem girar.
-- [ ] Toda curva no raio padrão (`rounded-*` ou `var(--radius-pleione)`), nenhum raio solto.
+- [ ] Ação de uma linha, sinal e controle em cápsula (`rounded-pill`); superfícies no raio 10 (`rounded-md`/`rounded-lg`); nenhum raio solto.
 - [ ] Cores pelos papéis (`bg-action`, `text-fg`, `bg-accent`…), sem hex solto em telas do sistema.
 - [ ] Situação sempre com rótulo; atenção, crítico e info iguais às do ORION.
 - [ ] Respiro só no login e na landing page.

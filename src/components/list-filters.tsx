@@ -33,7 +33,7 @@ export function ListFilters({
               href={href(f.key)}
               role="tab"
               aria-selected={active}
-              className={cn("rounded-sm border px-2.5 py-1 text-xs", active ? "border-fg bg-fg text-canvas" : "border-line-strong bg-surface text-fg-2 hover:bg-subtle")}
+              className={cn("rounded-pill border px-3 py-1 text-xs", active ? "border-fg bg-fg text-canvas" : "border-line-strong bg-surface text-fg-2 hover:bg-subtle")}
             >
               {f.label}
             </Link>
@@ -52,7 +52,7 @@ export function ListFilters({
           defaultValue={q ?? ""}
           maxLength={80}
           placeholder={placeholder}
-          className="w-56 rounded-sm border border-line-strong bg-surface px-2.5 py-1 text-xs text-fg placeholder:text-muted"
+          className="w-56 rounded-pill border border-line-strong bg-surface px-3 py-1 text-xs text-fg placeholder:text-muted"
         />
       </form>
     </div>

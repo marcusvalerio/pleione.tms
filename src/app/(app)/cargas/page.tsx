@@ -42,7 +42,7 @@ export default async function Cargas({ searchParams }: { searchParams: Promise<{
               href={f.key ? `/cargas?status=${f.key}` : "/cargas"}
               role="tab"
               aria-selected={active}
-              className={cn("inline-flex min-h-11 items-center rounded-sm border px-3 text-xs md:min-h-9", focusRing, active ? "border-fg bg-fg text-canvas" : "border-line-strong bg-surface text-fg-2 hover:bg-subtle")}
+              className={cn("inline-flex min-h-11 items-center rounded-pill border px-3.5 text-xs md:min-h-9", focusRing, active ? "border-fg bg-fg text-canvas" : "border-line-strong bg-surface text-fg-2 hover:bg-subtle")}
             >
               {f.label}
             </Link>

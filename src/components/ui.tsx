@@ -16,11 +16,11 @@ const tones: Record<Tone, string> = {
   info: "bg-info-bg text-info-fg",
 };
 
-/** Selo de situação: quadrado + rótulo. Nunca só cor. */
+/** Selo de situação (cápsula): ponto + rótulo. Nunca só cor. */
 export function Badge({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-medium whitespace-nowrap", tones[tone], className)}>
-      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-xs font-medium whitespace-nowrap", tones[tone], className)}>
+      <span className="size-1.5 rounded-pill bg-current" aria-hidden />
       {children}
     </span>
   );
@@ -46,7 +46,7 @@ const variants: Record<Variant, string> = {
 };
 export function buttonClass(variant: Variant = "primary", size: "sm" | "md" = "md", className?: string) {
   return cn(
-    "inline-flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex items-center justify-center gap-1.5 rounded-pill font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60",
     touchTarget,
     focusRing,
     size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
@@ -130,7 +130,7 @@ export function Capacity({ label, used, total, unit, color = "bg-fg", warnAt = 9
           {used.toLocaleString("pt-BR")} / {total.toLocaleString("pt-BR")} {unit} · {Math.round(raw)}%
         </span>
       </div>
-      <div className="h-2.5 overflow-hidden rounded-full bg-chart-off" role="img" aria-label={`${label}: ${Math.round(raw)}%${level === "critical" ? ", acima da capacidade" : level === "warning" ? ", perto do limite" : ""}`}>
+      <div className="h-2.5 overflow-hidden rounded-pill bg-chart-off" role="img" aria-label={`${label}: ${Math.round(raw)}%${level === "critical" ? ", acima da capacidade" : level === "warning" ? ", perto do limite" : ""}`}>
         <div className={cn("h-full", level === "critical" ? "bg-crit" : level === "warning" ? "bg-warn" : color)} style={{ width: `${pct}%` }} />
       </div>
     </div>

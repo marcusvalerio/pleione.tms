@@ -131,7 +131,7 @@ export function TimeField({
           e.currentTarget.select();
         }}
         onBlur={() => (typed.current = null)}
-        className="h-full w-11 rounded-full bg-transparent text-center font-mono text-sm tabular-nums caret-transparent outline-none selection:bg-transparent focus:bg-signal-soft focus:text-signal-fg"
+        className="h-full w-11 rounded-pill bg-transparent text-center font-mono text-sm tabular-nums caret-transparent outline-none selection:bg-transparent focus:bg-signal-soft focus:text-signal-fg"
       />
     );
   };
@@ -141,7 +141,7 @@ export function TimeField({
       role="group"
       aria-label={label}
       className={cn(
-        "inline-flex h-11 items-center rounded-md border border-line-strong bg-surface px-0.5 text-fg focus-within:border-focus focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus",
+        "inline-flex h-11 items-center rounded-pill px-2 border border-line-strong bg-surface px-0.5 text-fg focus-within:border-focus focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus",
         invalid && "border-crit",
         className,
       )}

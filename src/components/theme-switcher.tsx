@@ -39,7 +39,7 @@ export function ThemeSwitcher() {
     } catch {}
   }
   return (
-    <div role="radiogroup" aria-label="Tema" className="inline-flex rounded-md border border-line bg-surface p-0.5">
+    <div role="radiogroup" aria-label="Tema" className="inline-flex rounded-pill border border-line bg-surface p-0.5">
       {OPTIONS.map(({ value, label, Icon }) => (
         <button
           key={value}
@@ -49,7 +49,7 @@ export function ThemeSwitcher() {
           aria-label={`Tema ${label.toLowerCase()}`}
           title={`Tema: ${label}`}
           onClick={() => choose(value)}
-          className={cn("grid size-11 place-items-center rounded-sm", focusRing, pref === value ? "bg-action text-on-action" : "text-muted hover:bg-subtle hover:text-fg")}
+          className={cn("grid size-11 place-items-center rounded-pill", focusRing, pref === value ? "bg-action text-on-action" : "text-muted hover:bg-subtle hover:text-fg")}
         >
           <Icon className="size-3.5" aria-hidden />
         </button>

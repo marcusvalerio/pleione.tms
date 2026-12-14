@@ -83,8 +83,8 @@ export default async function LoginPage() {
         <footer className="flex items-center gap-4 overflow-hidden font-mono text-[11px] text-[#9FACA3] lg:max-w-[calc(100%-464px)]">
           <span className="flex shrink-0 items-center gap-2 text-[#D7F8D9]">
             <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-[#63C473] opacity-60 motion-reduce:hidden" />
-              <span className="relative size-2 rounded-full bg-[#63C473]" />
+              <span className="absolute inset-0 animate-ping rounded-pill bg-[#63C473] opacity-60 motion-reduce:hidden" />
+              <span className="relative size-2 rounded-pill bg-[#63C473]" />
             </span>
             ao vivo
           </span>
